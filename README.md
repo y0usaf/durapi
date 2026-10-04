@@ -14,10 +14,15 @@ Copyright (c) 2025 Mario Zechner; see [LICENSE](LICENSE).
 ## Run
 
 ```bash
-nix run .#durapi             # codemode over pi-durable's read/write/edit/bash
-nix run .#durapi-full        # plus the extensions below
-durapi --continue            # resume the newest session for this directory
+nix run github:y0usaf/durapi                 # run it
+nix run github:y0usaf/durapi -- --continue   # resume the newest session for this directory
+nix build github:y0usaf/durapi               # build bin/durapi
 ```
+
+The flake builds against pi's own flake (`github:earendil-works/pi`), runs pi
+from source with its model catalog hydrated, and loads the extensions below.
+Without `DURAPI_EXTENSIONS`, durapi runs codemode over pi-durable's
+read/write/edit/bash alone.
 
 Sessions live in `~/.pi/agent/durapi/sessions/<cwd-hash>/<session>/session.sqlite`.
 One process owns a session; a lock left by a killed process goes stale after 10 s.
