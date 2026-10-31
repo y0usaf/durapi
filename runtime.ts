@@ -218,7 +218,6 @@ export async function openDurable(options: OpenDurableOptions = {}): Promise<Ope
 		};
 		const listeners = new Set<() => void>();
 		let notifying = false;
-		// Commit listeners and Chord frames call this on the Session line; rendering runs afterwards, once per burst.
 		const update = (patch: Partial<DurableView>): void => {
 			state = { ...state, ...patch };
 			if (notifying) return;
@@ -236,7 +235,6 @@ export async function openDurable(options: OpenDurableOptions = {}): Promise<Ope
 		report = (error) => notice("warning", error instanceof Error ? error.message : String(error));
 		for (const error of pendingReports) report(error);
 		let unsubscribe = conversation.subscribe((value) => update({ conversation: value }));
-		// Subagents appear as their conversations are created. A commit listener only records; it calls no Session API.
 		const unsubscribeCommits = harness.subscribeCommits((publication) => {
 			let conversations = state.conversations;
 			for (const change of publication.changes) {
@@ -261,7 +259,6 @@ export async function openDurable(options: OpenDurableOptions = {}): Promise<Ope
 		};
 
 		let queue = Promise.resolve();
-		// One at a time, so toggles, switches, and key presses apply in order.
 		const command = (operation: () => Promise<void>): Promise<void> => {
 			queue = queue.then(operation).catch(fail);
 			return queue;
@@ -297,12 +294,10 @@ export async function openDurable(options: OpenDurableOptions = {}): Promise<Ope
 			compact: (instructions) =>
 				command(async () => {
 					const id = await current.compact(instructions, context);
-					// Report the outcome once it is known; the status line shows the compaction meanwhile.
 					void opened.waitForTask(id, context).then(async (receipt) => {
 						const outcome = receipt.state.outcome;
 						if (outcome.status === "completed") {
 							const { entryId, submissionId } = outcome.result;
-							// A summary written while busy is a submission: placed now, queued, or dropped as stale.
 							const status =
 								submissionId === undefined
 									? undefined
@@ -322,7 +317,6 @@ export async function openDurable(options: OpenDurableOptions = {}): Promise<Ope
 							notice("error", `Compaction ${outcome.status}: ${outcome.error?.message ?? outcome.reason ?? ""}`);
 					}, fail);
 				}),
-			// Not queued: it waits until the conversation is idle.
 			abort: () => current.abort(context).catch(fail),
 			cycleThinking: () =>
 				command(async () => {
@@ -372,9 +366,7 @@ export async function openDurable(options: OpenDurableOptions = {}): Promise<Ope
 			notice("warning", `Saved model is unavailable: ${saved.provider}/${saved.modelId}`);
 		}
 		if (initial?.fallbackMessage !== undefined) notice("info", initial.fallbackMessage);
-		// The task panel starts open; /tasks hides it.
 		await controller.toggleTasks();
-		// Recovered work from an interrupted turn continues now.
 		harness.resume();
 
 		let closing: Promise<void> | undefined;
@@ -395,7 +387,6 @@ export async function openDurable(options: OpenDurableOptions = {}): Promise<Ope
 					conversation.dispose();
 					closeTasks();
 					try {
-						// Close writes no outcome: a running turn resumes with --continue.
 						await opened.close(context);
 						await envs.cleanup(context);
 					} finally {

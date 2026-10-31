@@ -39,7 +39,6 @@ export async function selectSession(cwdInput: string, continueSession: boolean):
 
 	let release: () => Promise<void>;
 	try {
-		// A lock left by a crashed process goes stale after 10 s; wait that long before giving up.
 		release = await lockfile.lock(directory, {
 			realpath: false,
 			retries: { retries: 12, minTimeout: 1000, maxTimeout: 1000 },

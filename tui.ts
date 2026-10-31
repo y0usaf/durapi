@@ -234,7 +234,6 @@ class DurableTui {
 		this.#editorContainer.addChild(this.#editor);
 		this.#footer.addChild(this.#footerStats);
 		this.#footer.addChild(this.#footerHints);
-		// One empty line between the transcript and everything below it.
 		const content = new Container();
 		content.addChild(this.#chat);
 		content.addChild(new Spacer(1));
@@ -313,7 +312,6 @@ class DurableTui {
 		const live = (view.conversation.docs["pi.live"] ?? {}) as LiveState;
 		this.#syncTranscript(view.conversation.entries);
 		const message = live.generation?.message as AssistantMessage | undefined;
-		// A partial without its entry was dropped, for example by a retry: render the transcript again.
 		if (message === undefined && this.#streaming !== undefined) this.#rebuild(view.conversation.entries);
 		if (message !== undefined) this.#syncStreaming(message);
 		for (const slot of live.tools ?? []) {
@@ -353,7 +351,6 @@ class DurableTui {
 		if (graph === undefined) return;
 		const nodes = Object.values(graph.tasks);
 		const lines: string[] = [theme.fg("accent", `Tasks (${nodes.length} live, /tasks to hide)`)];
-		// A conversation-owned task sits under the task that owns its conversation, when that task is live.
 		const owned = new Set(nodes.flatMap((node) => node.conversations));
 		const children = (node: TaskGraphNode) =>
 			nodes.filter(
@@ -434,7 +431,6 @@ class DurableTui {
 	}
 
 	#syncTranscript(entries: readonly EntryRecord[]): void {
-		// Compaction and resets replace the head of the active transcript.
 		if (this.#renderedEntryIds.some((id, index) => entries[index]?.id !== id)) this.#rebuild(entries);
 		for (const entry of entries.slice(this.#renderedEntryIds.length)) {
 			this.#addEntry(entry);
@@ -465,12 +461,10 @@ class DurableTui {
 			if (this.#streaming === undefined) this.#chat.addChild(component);
 			this.#streaming = undefined;
 			component.updateContent(message, false);
-			// Only a tool-calling answer runs its calls; an aborted, failed, or truncated one never does.
 			const ran = message.stopReason === "toolUse";
 			for (const content of message.content) {
 				if (content.type !== "toolCall") continue;
 				const streamed = this.#streamingCalls.has(content.id);
-				// Only cards the stream already showed are kept for calls that never run.
 				if (!ran && !streamed) continue;
 				const card = this.#tool(content.name, content.id, content.arguments, !streamed);
 				card.setArgsComplete();
@@ -578,7 +572,6 @@ function totalUsage(state: UsageState): Usage {
 
 /** Context size from the newest successful answer after the newest compaction; unknown before one. */
 function contextTokens(entries: readonly EntryRecord[]): number | undefined {
-	// Kept entries follow the summary in the view but are older than it; only later answers measure the new context.
 	const compacted = Math.max(0, ...entries.filter((entry) => entry.kind === "pi.compaction").map((entry) => entry.id));
 	for (const entry of [...entries].reverse()) {
 		const message = entry.model?.[0];
@@ -596,7 +589,6 @@ export async function runDurableTui(
 	settings: SettingsManager,
 ): Promise<void> {
 	setCapabilityOverrides(settings.getTerminalCapabilityOverrides());
-	// The system theme until the controller resolves the user's theme against the terminal's colors.
 	initTheme();
 	let exit = (): void => {};
 	const exited = new Promise<void>((resolve) => {
@@ -735,7 +727,6 @@ export async function runDurableTui(
 		cycleThinking: () => void controller.cycleThinking(),
 	});
 
-	// pi's theme handling: the theme setting (also light/dark pairs) resolved against the terminal's reported colors.
 	const themes = new InteractiveThemeController(view.ui, {
 		getSettingsManager: () => settings,
 		showError: (message) => console.error(message),

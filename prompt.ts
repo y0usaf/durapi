@@ -67,7 +67,6 @@ export function createPiPrompt(settings: SettingsManager, fallbackCwd: string, c
 		}
 		return found;
 	};
-	// The sections of one request render from one build.
 	const built = new WeakMap<PromptInput, Record<string, string>>();
 	const build = (input: PromptInput): Record<string, string> => {
 		let sections = built.get(input);
@@ -98,7 +97,6 @@ export function createPiPrompt(settings: SettingsManager, fallbackCwd: string, c
 	};
 	return defineExtension({
 		name: "pi-prompt",
-		// The built sections carry their own tags.
 		sections: KEYS.map((key) => section(key, (input) => build(input)[key], { tag: false })),
 		hooks: [hook(GenerationTask, { beforeRequest: ({ messages }) => leadWithSystemPrompt(messages) })],
 	});
