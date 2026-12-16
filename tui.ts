@@ -63,7 +63,6 @@ const SELECT_THEME: SelectListTheme = {
 	noMatch: (text) => theme.fg("warning", text),
 };
 
-/** A filterable list in place of the editor. */
 class ListSelector extends Container implements Focusable {
 	readonly #input = new Input();
 	readonly #listContainer = new Container();
@@ -131,7 +130,6 @@ class ListSelector extends Container implements Focusable {
 	}
 }
 
-/** The summary that replaced earlier context: collapsed to one line until expanded. */
 class CompactionComponent extends Box {
 	readonly #summary: string;
 
@@ -185,21 +183,16 @@ class DurableTui {
 	readonly #editorContainer = new Container();
 	readonly #editor: CustomEditor;
 	readonly #cwd: string;
-	/** The newest card per call ID; provider call IDs may repeat across turns. */
 	readonly #tools = new Map<string, ToolExecutionComponent>();
-	/** Every card shown, also older ones whose call ID a later turn reused. */
 	readonly #cards: ToolExecutionComponent[] = [];
-	/** Call IDs whose cards the streaming answer created; its entry takes them over. */
 	readonly #streamingCalls = new Set<string>();
 	readonly #summaries: CompactionComponent[] = [];
-	/** Tool output and summaries shown in full; toggled like pi. */
 	#expanded = false;
 	#renderedEntryIds: number[] = [];
 	#streaming: AssistantMessageComponent | undefined;
 	#indicator: StatusIndicator | undefined;
 	#statusText = "";
 	#lastNotice = 0;
-	/** Set when the transcript was rebuilt: the next render repaints the screen and shows the end. */
 	#rebuilt = false;
 	#transcript: ScrollView;
 
@@ -281,7 +274,6 @@ class DurableTui {
 		this.#ui.stop();
 	}
 
-	/** Finish every card: a running bash card keeps a timer until it gets a final result. */
 	#discardTools(): void {
 		for (const component of this.#cards) component.updateResult({ content: [], isError: false }, false);
 		this.#cards.length = 0;
@@ -506,7 +498,6 @@ class DurableTui {
 		this.#chat.addChild(new Text(theme.fg("muted", text), 1, 0));
 	}
 
-	/** The card of a call; `fresh` starts a new one for a call ID an earlier turn used. */
 	#tool(name: string, callId: string, args?: unknown, fresh = false): ToolExecutionComponent {
 		const existing = fresh ? undefined : this.#tools.get(callId);
 		if (existing !== undefined) {
@@ -570,7 +561,6 @@ function totalUsage(state: UsageState): Usage {
 	return total;
 }
 
-/** Context size from the newest successful answer after the newest compaction; unknown before one. */
 function contextTokens(entries: readonly EntryRecord[]): number | undefined {
 	const compacted = Math.max(0, ...entries.filter((entry) => entry.kind === "pi.compaction").map((entry) => entry.id));
 	for (const entry of [...entries].reverse()) {

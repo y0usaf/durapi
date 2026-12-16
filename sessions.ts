@@ -4,7 +4,6 @@ import { basename, join, resolve } from "node:path";
 import lockfile from "proper-lockfile";
 import { getAgentDir } from "@earendil-works/pi-coding-agent/config.ts";
 
-/** One session directory holding `session.sqlite`, locked by this process. */
 export interface SessionLocation {
 	id: string;
 	directory: string;
@@ -14,7 +13,6 @@ export interface SessionLocation {
 	release(): Promise<void>;
 }
 
-/** A new session for `cwd`, or its newest one with `continueSession`. */
 export async function selectSession(cwdInput: string, continueSession: boolean): Promise<SessionLocation> {
 	const cwd = await realpath(resolve(cwdInput));
 	const root = join(getAgentDir(), "durapi", "sessions", createHash("sha256").update(cwd).digest("hex").slice(0, 24));

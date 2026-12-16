@@ -48,23 +48,18 @@ export interface Notice {
 	readonly message: string;
 }
 
-/** A conversation the user can switch to: the main one, or a subagent's. */
 export interface ConversationSummary {
 	readonly id: ConversationId;
 	readonly label: string;
-	/** The first user message, for a subagent its task. */
 	readonly title?: string;
 }
 
-/** Everything the TUI renders. Plain values; no Harness objects cross this boundary. */
 export interface DurableView {
 	readonly session: { readonly id: string; readonly directory: string; readonly cwd: string };
-	/** The conversation shown and talked to. */
 	readonly conversation: ConversationView;
 	readonly conversations: readonly ConversationSummary[];
 	readonly models: readonly ModelSummary[];
 	readonly notices: readonly Notice[];
-	/** The live task graph while the task panel is open. */
 	readonly tasks?: TaskGraph;
 }
 
@@ -73,16 +68,13 @@ export interface DurableViewSource {
 	subscribe(listener: () => void): () => void;
 }
 
-/** What the TUI may ask for. */
 export interface DurableController {
-	/** Prompt when idle; otherwise steer or queue a follow-up. */
 	submit(text: string, whenBusy: "steer" | "followUp"): Promise<void>;
 	compact(instructions: string | undefined): Promise<void>;
 	abort(): Promise<void>;
 	cycleThinking(): Promise<void>;
 	setModel(model: ModelRef): Promise<void>;
 	toggleTasks(): Promise<void>;
-	/** Show and talk to another conversation. */
 	switchConversation(id: ConversationId): Promise<void>;
 	fork(before: EntryId): Promise<void>;
 }
@@ -95,17 +87,14 @@ export interface OpenDurableOptions {
 export interface OpenDurableResult {
 	readonly view: DurableViewSource;
 	readonly controller: DurableController;
-	/** pi's settings, for the TUI's theme and terminal capabilities. */
 	readonly settings: SettingsManager;
 	close(): Promise<void>;
 }
 
-/** The agent document of a view; absent while the conversation has none. */
 export function agentOf(view: ConversationView): AgentState {
 	return (view.docs["pi.agent"] ?? {}) as AgentState;
 }
 
-/** A subagent's task: the oldest user message of its conversation. The main conversation needs no title. */
 async function firstInput(harness: Harness, id: ConversationId): Promise<{ title?: string }> {
 	if (id === ROOT_CONVERSATION_ID) return {};
 	const conversation = (await harness.conversation(id, context))!;
@@ -119,7 +108,6 @@ async function firstInput(harness: Harness, id: ConversationId): Promise<{ title
 	return titleOf(first);
 }
 
-/** The text of a user entry, as a one-line title. */
 function titleOf(entry: EntryRecord | undefined): { title?: string } {
 	const message = entry?.model?.[0];
 	if (message?.role !== "user") return {};

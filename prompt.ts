@@ -21,7 +21,6 @@ const CONTRIBUTIONS = {
 	codemode: codemodeToolSystemPromptContribution,
 };
 
-/** pi's section order; `buildSystemPromptSections()` omits the ones without content. */
 const KEYS = ["preamble", "tools", "rules", "docs", "addendum", "project_context", "skills", "cwd"] as const;
 
 function leadWithSystemPrompt(messages: readonly Message[]): { readonly messages: readonly Message[] } | undefined {
@@ -32,10 +31,6 @@ function leadWithSystemPrompt(messages: readonly Message[]): { readonly messages
 	return { messages: [system, ...messages.slice(0, index), ...messages.slice(index + 1)] };
 }
 
-/**
- * pi's system prompt as one extension: the sections of `buildSystemPromptSections()` for the request's tools and the
- * conversation's directory. Context files and skills load once per directory, like pi at startup.
- */
 export function createPiPrompt(settings: SettingsManager, fallbackCwd: string, callableTools: () => readonly string[]) {
 	const resources = new Map<
 		string,

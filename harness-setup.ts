@@ -18,13 +18,11 @@ import type { ModelRuntime } from "@earendil-works/pi-coding-agent/core/model-ru
 import { DEFAULT_TOOL_NAMES, type SettingsManager } from "@earendil-works/pi-coding-agent/core/settings-manager.ts";
 import { createPiPrompt } from "./prompt.ts";
 
-/** pi's HTTP setup: proxy, idle timeouts, and one undici for fetch. Without it, some provider streams break off. */
 export function configureHarnessHttp(settingsManager: SettingsManager): void {
 	applyHttpProxySettings(settingsManager.getGlobalSettings().httpProxy);
 	configureHttpDispatcher(settingsManager.getHttpIdleTimeoutMs());
 }
 
-/** Harness settings read at every use from pi's settings as loaded at startup. */
 export function createHarnessSettings(settingsManager: SettingsManager): HarnessSettings {
 	return {
 		get stream() {
@@ -51,7 +49,6 @@ export function createHarnessSettings(settingsManager: SettingsManager): Harness
 	};
 }
 
-/** A registry with pi's coding tools and system prompt. */
 export function enabledToolNames(settingsManager: SettingsManager): ReadonlySet<string> {
 	return new Set(settingsManager.getDefaultTools() ?? DEFAULT_TOOL_NAMES);
 }
@@ -108,7 +105,6 @@ export async function closeAll(cleanups: readonly (() => void | Promise<void>)[]
 	if (errors.length > 0) throw new AggregateError(errors, "Extension cleanup failed");
 }
 
-/** One execution environment per directory, shared by every conversation in it. */
 export class ExecutionEnvs {
 	readonly #defaultCwd: string;
 	readonly #envs = new Map<string, NodeExecutionEnv>();
@@ -139,7 +135,6 @@ export interface InitialModel {
 	readonly fallbackMessage?: string;
 }
 
-/** The model a new root conversation starts with: an explicit `--provider`/`--model`, or pi's default resolution. */
 export async function findInitialAgentModel(
 	settingsManager: SettingsManager,
 	modelRuntime: ModelRuntime,
